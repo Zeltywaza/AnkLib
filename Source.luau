@@ -2553,7 +2553,7 @@ function Library.Window(_, opts)
         Position = UDim2.fromScale(0, 0),
         BackgroundTransparency = 1,
         Image = "rbxassetid://89530179591839",
-        ImageTransparency = 0.72,
+        ImageTransparency = 0.45,
         ScaleType = Enum.ScaleType.Crop,
         ZIndex = 0,
         Parent = body,
