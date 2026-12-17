@@ -290,7 +290,7 @@ end
 
 local function corner(parent, radius)
     return create("UICorner", {
-        CornerRadius = radius or UDim.new(0, 8),
+        CornerRadius = radius or UDim.new(0, 10),
         Parent = parent,
     })
 end
@@ -2545,7 +2545,20 @@ function Library.Window(_, opts)
         Parent = root,
     })
     self.Body = body
-    corner(body, UDim.new(0, 10))
+    body.ClipsDescendants = true
+    corner(body, UDim.new(0, 20))
+    local backgroundImage = create("ImageLabel", {
+        Name = "CustomBackground",
+        Size = UDim2.fromScale(1, 1),
+        Position = UDim2.fromScale(0, 0),
+        BackgroundTransparency = 1,
+        Image = "rbxassetid://89530179591839",
+        ImageTransparency = 0.72,
+        ScaleType = Enum.ScaleType.Crop,
+        ZIndex = 0,
+        Parent = body,
+    })
+    self.BackgroundImage = backgroundImage
     self.BodyStroke = stroke(body, Theme.Stroke)
     edgeHighlight(body)
 
