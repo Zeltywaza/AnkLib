@@ -290,7 +290,7 @@ end
 
 local function corner(parent, radius)
     return create("UICorner", {
-        CornerRadius = radius or UDim.new(0, 10),
+        CornerRadius = radius or UDim.new(0, 12),
         Parent = parent,
     })
 end
