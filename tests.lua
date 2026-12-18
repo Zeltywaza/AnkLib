@@ -2607,7 +2607,7 @@ function Library.Window(_, opts)
         Position = UDim2.fromOffset(60, 45),
         Size = UDim2.new(1, -70, 0, 14),
         Text = opts.Subtitle or "",
-        TextSize = 13,
+        TextSize = 14,
         FontFace = Fonts.Regular,
         TextColor3 = Theme.Muted,
         Parent = header,
@@ -3261,7 +3261,19 @@ function Window:_createOpenButton(opts)
         Parent = gui,
     })
     corner(pill, UDim.new(1, 0))
-    stroke(pill, Theme.Stroke)
+    pill.ClipsDescendants = true
+    local pillBackground = create("ImageLabel", {
+        Name = "ToggleBackground",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        Image = "rbxassetid://89530179591839",
+        ImageTransparency = 0.48,
+        ScaleType = Enum.ScaleType.Crop,
+        ZIndex = 30,
+        Parent = pill,
+    })
+    corner(pillBackground, UDim.new(1, 0))
+    stroke(pill, Color3.fromRGB(220, 220, 220), 0.35)
     padding(pill, 12, 16)
     local icon = create("ImageLabel", {
         AnchorPoint = Vector2.new(0, 0.5),
@@ -3565,7 +3577,7 @@ end
 
 local function statRow(parent, order, icon, title)
     local card = create("Frame", {
-        Size = UDim2.new(0.5, -4, 0, 62),
+        Size = UDim2.new(0.5, -4, 0, 74),
         BackgroundColor3 = Theme.Surface2,
         BorderSizePixel = 0,
         LayoutOrder = order,
@@ -3578,18 +3590,18 @@ local function statRow(parent, order, icon, title)
         glowIcon(card, icon, Theme.Muted, UDim2.new(0, 14, 0, 21))
     end
     label({
-        Position = UDim2.fromOffset(icon and 36 or 14, 12),
-        Size = UDim2.new(1, -(icon and 50 or 28), 0, 16),
+        Position = UDim2.fromOffset(icon and 39 or 15, 13),
+        Size = UDim2.new(1, -(icon and 54 or 30), 0, 18),
         Text = title,
-        TextSize = 12,
+        TextSize = 13,
         TextColor3 = Theme.Muted,
         Parent = card,
     })
     return label({
-        Position = UDim2.fromOffset(14, 34),
-        Size = UDim2.new(1, -28, 0, 18),
+        Position = UDim2.fromOffset(15, 40),
+        Size = UDim2.new(1, -30, 0, 21),
         Text = "\u{2026}",
-        TextSize = 15,
+        TextSize = 16,
         Parent = card,
     })
 end
@@ -3641,7 +3653,7 @@ function Window:_buildHome(opts)
     local strip = nil
     if type(pages) == "table" and #pages > 0 then
         strip = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 32),
+            Size = UDim2.new(1, 0, 0, 38),
             BackgroundTransparency = 1,
             LayoutOrder = 1,
             Parent = list,
@@ -3661,7 +3673,7 @@ function Window:_buildHome(opts)
         greeting = "Good " .. part .. "."
     end
     local header = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 58),
+        Size = UDim2.new(1, 0, 0, 66),
         BackgroundColor3 = Theme.Surface2,
         BorderSizePixel = 0,
         LayoutOrder = 2,
@@ -3671,8 +3683,8 @@ function Window:_buildHome(opts)
     corner(header)
     stroke(header)
     local avatar = create("ImageLabel", {
-        Position = UDim2.fromOffset(12, 11),
-        Size = UDim2.fromOffset(36, 36),
+        Position = UDim2.fromOffset(13, 12),
+        Size = UDim2.fromOffset(42, 42),
         BackgroundColor3 = Theme.Surface,
         BorderSizePixel = 0,
         Parent = header,
@@ -3688,15 +3700,15 @@ function Window:_buildHome(opts)
         end
     end)
     label({
-        Position = UDim2.fromOffset(58, 11),
-        Size = UDim2.new(1, -72, 0, 18),
+        Position = UDim2.fromOffset(64, 12),
+        Size = UDim2.new(1, -78, 0, 20),
         Text = (opts.Welcome or "Hello, ") .. LocalPlayer.DisplayName,
-        TextSize = 15,
+        TextSize = 16,
         Parent = header,
     })
     label({
-        Position = UDim2.fromOffset(58, 30),
-        Size = UDim2.new(1, -72, 0, 16),
+        Position = UDim2.fromOffset(64, 34),
+        Size = UDim2.new(1, -78, 0, 18),
         Text = greeting,
         TextSize = 13,
         FontFace = Fonts.Regular,
@@ -3757,48 +3769,11 @@ function Window:_buildHome(opts)
         Parent = infoPanel,
     })
     create("UIGridLayout", {
-        CellSize = UDim2.new(0.5, -4, 0, 62),
+        CellSize = UDim2.new(0.5, -4, 0, 74),
         CellPadding = UDim2.fromOffset(8, 8),
         SortOrder = Enum.SortOrder.LayoutOrder,
         Parent = grid,
     })
-
-    -- Project Ank Neo banner (responsive, placed after the System Info cards).
-    local bannerImage = opts.BannerImage
-    if bannerImage == nil then
-        bannerImage = "rbxassetid://111090362477189"
-    end
-
-    if bannerImage ~= false then
-        local banner = create("ImageLabel", {
-            Name = "HomeBanner",
-            Size = UDim2.new(1, 0, 0, 120),
-            BackgroundColor3 = Theme.Surface2,
-            BorderSizePixel = 0,
-            Image = bannerImage,
-            ImageTransparency = 0,
-            ScaleType = Enum.ScaleType.Crop,
-            LayoutOrder = 3,
-            ZIndex = 2,
-            Parent = infoPanel,
-        })
-
-        banner:SetAttribute("NoDrag", true)
-        corner(banner, UDim.new(0, 10))
-        stroke(banner)
-
-        local aspectRatio = math.max(1, tonumber(opts.BannerAspectRatio) or 4.2)
-        local function updateBannerSize()
-            local width = infoPanel.AbsoluteSize.X
-            if width > 0 then
-                local height = math.clamp(width / aspectRatio, 72, 190)
-                banner.Size = UDim2.new(1, 0, 0, math.floor(height + 0.5))
-            end
-        end
-
-        infoPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateBannerSize)
-        task.defer(updateBannerSize)
-    end
 
     local show = opts.Stats or { "FPS", "Ping", "Executor", "Game", "Region", "Time" }
     local enabled = {}
@@ -4025,8 +4000,8 @@ function Window:_buildHome(opts)
                 end
                 local button = buttons[position]
                 if button then
-                    tween(button.Frame, { BackgroundTransparency = on and 0 or 1 }, 0.15)
-                    tween(button.Stroke, { Transparency = on and 0 or 1 }, 0.15)
+                    tween(button.Frame, { BackgroundTransparency = on and 0.12 or 0.38 }, 0.15)
+                    tween(button.Stroke, { Transparency = on and 0.18 or 0.58 }, 0.15)
                     tween(button.Label, { TextColor3 = on and Theme.Text or Theme.Muted }, 0.15)
                     if button.Icon then
                         tween(button.Icon, { ImageColor3 = on and Theme.Accent or Theme.Muted }, 0.15)
@@ -4036,24 +4011,33 @@ function Window:_buildHome(opts)
         end
         for index, entry in ipairs(panels) do
             local button = create("TextButton", {
-                Size = UDim2.fromOffset(0, 32),
+                Size = UDim2.fromOffset(0, 36),
                 AutomaticSize = Enum.AutomaticSize.X,
-                BackgroundColor3 = Theme.Surface2,
-                BackgroundTransparency = 1,
+                BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+                BackgroundTransparency = 0.38,
                 Text = "",
                 AutoButtonColor = false,
                 LayoutOrder = index,
                 Parent = strip,
             })
-            corner(button, UDim.new(0, 7))
-            local buttonStroke = stroke(button, Theme.Stroke, 1)
-            padding(button, 12, 12)
+            corner(button, UDim.new(0, 8))
+            create("UIGradient", {
+                Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 8, 8)),
+                    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(34, 34, 34)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 5, 5)),
+                }),
+                Rotation = 90,
+                Parent = button,
+            })
+            local buttonStroke = stroke(button, Color3.fromRGB(220, 220, 220), 0.58)
+            padding(button, 14, 14)
             local iconImage
             if entry.Icon then
                 iconImage = create("ImageLabel", {
                     AnchorPoint = Vector2.new(0, 0.5),
                     Position = UDim2.new(0, 0, 0.5, 0),
-                    Size = UDim2.fromOffset(14, 14),
+                    Size = UDim2.fromOffset(16, 16),
                     BackgroundTransparency = 1,
                     ImageColor3 = Theme.Muted,
                     ScaleType = Enum.ScaleType.Fit,
@@ -4062,11 +4046,11 @@ function Window:_buildHome(opts)
                 applyIcon(iconImage, entry.Icon)
             end
             local text = label({
-                Position = UDim2.fromOffset(iconImage and 20 or 0, 0),
+                Position = UDim2.fromOffset(iconImage and 23 or 0, 0),
                 Size = UDim2.new(0, 0, 1, 0),
                 AutomaticSize = Enum.AutomaticSize.X,
                 Text = entry.Title,
-                TextSize = 13,
+                TextSize = 14,
                 TextColor3 = Theme.Muted,
                 TextTruncate = Enum.TextTruncate.None,
                 Parent = button,
@@ -4074,14 +4058,14 @@ function Window:_buildHome(opts)
             buttons[index] = { Frame = button, Stroke = buttonStroke, Label = text, Icon = iconImage }
             button.MouseEnter:Connect(function()
                 if self._homeIndex ~= index then
-                    tween(button, { BackgroundTransparency = 0.4 }, 0.12)
-                    tween(buttonStroke, { Transparency = 0.5 }, 0.12)
+                    tween(button, { BackgroundTransparency = 0.18 }, 0.12)
+                    tween(buttonStroke, { Transparency = 0.22 }, 0.12)
                 end
             end)
             button.MouseLeave:Connect(function()
                 if self._homeIndex ~= index then
-                    tween(button, { BackgroundTransparency = 1 }, 0.2)
-                    tween(buttonStroke, { Transparency = 1 }, 0.2)
+                    tween(button, { BackgroundTransparency = 0.38 }, 0.2)
+                    tween(buttonStroke, { Transparency = 0.58 }, 0.2)
                 end
             end)
             button.MouseButton1Click:Connect(function()
