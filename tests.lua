@@ -3251,8 +3251,8 @@ function Window:_createOpenButton(opts)
     local pill = create("TextButton", {
         AnchorPoint = Vector2.new(0.5, 0),
         Position = UDim2.new(0.5, 0, 0, 14),
-        Size = UDim2.fromOffset(0, 40),
-        AutomaticSize = Enum.AutomaticSize.X,
+        Size = UDim2.fromOffset(136, 40),
+        AutomaticSize = Enum.AutomaticSize.None,
         BackgroundColor3 = Theme.Background,
         BackgroundTransparency = 0,
         BorderSizePixel = 0,
@@ -3288,15 +3288,14 @@ function Window:_createOpenButton(opts)
     })
     applyIcon(icon, opts.Icon or Assets.Logo)
     local pillText = label({
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 40, 0.5, 0),
-        Size = UDim2.new(0, 0, 0, 20),
-        AutomaticSize = Enum.AutomaticSize.X,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0, 82, 0.5, 0),
+        Size = UDim2.fromOffset(88, 20),
         Text = opts.Title or "Open / Close",
         TextSize = 13,
-        TextXAlignment = Enum.TextXAlignment.Left,
+        TextXAlignment = Enum.TextXAlignment.Center,
         TextYAlignment = Enum.TextYAlignment.Center,
-        TextTruncate = Enum.TextTruncate.None,
+        TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 32,
         Parent = pill,
     })
@@ -3639,7 +3638,6 @@ local function statRow(parent, order, icon, title)
             ZIndex = 3,
             Parent = artworkClip,
         })
-        corner(tint, UDim.new(0, 12))
         contentZ = 4
         card:SetAttribute("HasGameBackground", true)
     elseif icon then
