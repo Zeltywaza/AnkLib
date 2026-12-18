@@ -3763,29 +3763,41 @@ function Window:_buildHome(opts)
         Parent = grid,
     })
 
-    -- Project Ank Neo banner. The aspect-ratio constraint keeps it responsive
-    -- to the available Home content width on both narrow and wide screens.
-    local bannerImage = opts.BannerImage or "rbxassetid://111090362477189"
+    -- Project Ank Neo banner (responsive, placed after the System Info cards).
+    local bannerImage = opts.BannerImage
+    if bannerImage == nil then
+        bannerImage = "rbxthumb://type=Asset&id=111090362477189&w=1200&h=400"
+    end
+
     if bannerImage ~= false then
         local banner = create("ImageLabel", {
             Name = "HomeBanner",
-            Size = UDim2.new(1, 0, 0, 0),
+            Size = UDim2.new(1, 0, 0, 120),
             BackgroundColor3 = Theme.Surface2,
             BorderSizePixel = 0,
             Image = bannerImage,
+            ImageTransparency = 0,
             ScaleType = Enum.ScaleType.Crop,
             LayoutOrder = 3,
+            ZIndex = 2,
             Parent = infoPanel,
         })
+
         banner:SetAttribute("NoDrag", true)
         corner(banner, UDim.new(0, 10))
         stroke(banner)
 
-        create("UIAspectRatioConstraint", {
-            AspectRatio = tonumber(opts.BannerAspectRatio) or 4.2,
-            DominantAxis = Enum.DominantAxis.Width,
-            Parent = banner,
-        })
+        local aspectRatio = math.max(1, tonumber(opts.BannerAspectRatio) or 4.2)
+        local function updateBannerSize()
+            local width = infoPanel.AbsoluteSize.X
+            if width > 0 then
+                local height = math.clamp(width / aspectRatio, 72, 190)
+                banner.Size = UDim2.new(1, 0, 0, math.floor(height + 0.5))
+            end
+        end
+
+        infoPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateBannerSize)
+        task.defer(updateBannerSize)
     end
 
     local show = opts.Stats or { "FPS", "Ping", "Executor", "Game", "Region", "Time" }
