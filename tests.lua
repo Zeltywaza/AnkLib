@@ -3766,7 +3766,7 @@ function Window:_buildHome(opts)
     -- Project Ank Neo banner (responsive, placed after the System Info cards).
     local bannerImage = opts.BannerImage
     if bannerImage == nil then
-        bannerImage = "rbxthumb://type=Asset&id=111090362477189&w=1200&h=400"
+        bannerImage = "rbxassetid://111090362477189"
     end
 
     if bannerImage ~= false then
