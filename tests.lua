@@ -3287,16 +3287,20 @@ function Window:_createOpenButton(opts)
         Parent = pill,
     })
     applyIcon(icon, opts.Icon or Assets.Logo)
-    label({
-        Position = UDim2.fromOffset(40, 0),
-        Size = UDim2.new(0, 0, 1, 0),
+    local pillText = label({
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(0, 40, 0.5, 0),
+        Size = UDim2.new(0, 0, 0, 20),
         AutomaticSize = Enum.AutomaticSize.X,
-        Text = opts.Title or "Airflow",
+        Text = opts.Title or "Open / Close",
         TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
         TextTruncate = Enum.TextTruncate.None,
-        ZIndex = 31,
+        ZIndex = 32,
         Parent = pill,
     })
+    pillText:SetAttribute("NoDrag", true)
     self.OpenButton = pill
 
     local dragging, moved = false, false
@@ -3585,58 +3589,72 @@ local function statRow(parent, order, icon, title)
         ClipsDescendants = true,
         Parent = parent,
     })
-    corner(card)
+    corner(card, UDim.new(0, 12))
     stroke(card)
     card:SetAttribute("NoDrag", true)
 
     local isGame = title == "Game"
+    local contentZ = 2
     if isGame then
-        local background = create("ImageLabel", {
-            Name = "GameBackground",
+        -- The rounded clipping holder contains every image layer so the
+        -- thumbnail cannot spill over the card's rounded corners.
+        local artworkClip = create("Frame", {
+            Name = "GameArtworkClip",
             Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ClipsDescendants = true,
+            ZIndex = 1,
+            Parent = card,
+        })
+        corner(artworkClip, UDim.new(0, 12))
+        create("ImageLabel", {
+            Name = "GameBackground",
+            Size = UDim2.new(1, 8, 1, 8),
+            Position = UDim2.fromOffset(-4, -4),
             BackgroundTransparency = 1,
             Image = "",
             ImageTransparency = 0.48,
             ScaleType = Enum.ScaleType.Crop,
             ZIndex = 1,
-            Parent = card,
+            Parent = artworkClip,
         })
-        corner(background)
-        -- Layered translucent copies soften the artwork without applying a
-        -- screen-wide BlurEffect, keeping the text crisp and readable.
-        local softLayer = create("ImageLabel", {
+        create("ImageLabel", {
             Name = "GameBackgroundSoft",
-            Position = UDim2.fromOffset(-3, -3),
-            Size = UDim2.new(1, 6, 1, 6),
+            Size = UDim2.new(1, 14, 1, 14),
+            Position = UDim2.fromOffset(-7, -7),
             BackgroundTransparency = 1,
             Image = "",
             ImageTransparency = 0.78,
             ScaleType = Enum.ScaleType.Crop,
             ZIndex = 2,
-            Parent = card,
+            Parent = artworkClip,
         })
         local tint = create("Frame", {
             Name = "GameBackgroundTint",
             Size = UDim2.fromScale(1, 1),
             BackgroundColor3 = Theme.Background,
-            BackgroundTransparency = 0.28,
+            BackgroundTransparency = 0.25,
             BorderSizePixel = 0,
             ZIndex = 3,
-            Parent = card,
+            Parent = artworkClip,
         })
-        corner(tint)
+        corner(tint, UDim.new(0, 12))
+        contentZ = 4
         card:SetAttribute("HasGameBackground", true)
     elseif icon then
-        glowIcon(card, icon, Theme.Muted, UDim2.new(0, 14, 0, 22))
+        -- Icon and title share a single aligned header row.
+        glowIcon(card, icon, Theme.Muted, UDim2.new(0, 14, 0, 27))
     end
 
     label({
-        Position = UDim2.fromOffset(14, 20),
-        Size = UDim2.new(1, -28, 0, 18),
+        Position = UDim2.fromOffset(isGame and 14 or (icon and 38 or 14), 17),
+        Size = UDim2.new(1, -(isGame and 28 or (icon and 52 or 28)), 0, 20),
         Text = title,
         TextSize = 13,
         TextColor3 = Theme.Muted,
-        ZIndex = isGame and 4 or 1,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        ZIndex = contentZ,
         Parent = card,
     })
     local value = label({
@@ -3646,7 +3664,8 @@ local function statRow(parent, order, icon, title)
         TextSize = 19,
         FontFace = Fonts.Medium,
         TextWrapped = true,
-        ZIndex = isGame and 4 or 1,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        ZIndex = contentZ,
         Parent = card,
     })
     return value, card
@@ -3854,8 +3873,9 @@ function Window:_buildHome(opts)
                 end)
                 if ok and type(info) == "table" and tonumber(info.IconImageAssetId) then
                     local image = "rbxassetid://" .. tostring(info.IconImageAssetId)
-                    local background = gameCard:FindFirstChild("GameBackground")
-                    local softLayer = gameCard:FindFirstChild("GameBackgroundSoft")
+                    local artworkClip = gameCard:FindFirstChild("GameArtworkClip")
+                    local background = artworkClip and artworkClip:FindFirstChild("GameBackground")
+                    local softLayer = artworkClip and artworkClip:FindFirstChild("GameBackgroundSoft")
                     if background then background.Image = image end
                     if softLayer then softLayer.Image = image end
                 end
