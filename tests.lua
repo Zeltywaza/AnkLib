@@ -3606,11 +3606,10 @@ local function statRow(parent, order, icon, title)
             ZIndex = 1,
             Parent = card,
         })
-        corner(artworkClip, UDim.new(0, 12))
         create("ImageLabel", {
             Name = "GameBackground",
-            Size = UDim2.new(1, 8, 1, 8),
-            Position = UDim2.fromOffset(-4, -4),
+            Size = UDim2.fromScale(1, 1),
+            Position = UDim2.fromScale(0, 0),
             BackgroundTransparency = 1,
             Image = "",
             ImageTransparency = 0.48,
@@ -3618,10 +3617,11 @@ local function statRow(parent, order, icon, title)
             ZIndex = 1,
             Parent = artworkClip,
         })
+        corner(artworkClip:FindFirstChild("GameBackground"), UDim.new(0, 12))
         create("ImageLabel", {
             Name = "GameBackgroundSoft",
-            Size = UDim2.new(1, 14, 1, 14),
-            Position = UDim2.fromOffset(-7, -7),
+            Size = UDim2.fromScale(1, 1),
+            Position = UDim2.fromScale(0, 0),
             BackgroundTransparency = 1,
             Image = "",
             ImageTransparency = 0.78,
@@ -3629,6 +3629,7 @@ local function statRow(parent, order, icon, title)
             ZIndex = 2,
             Parent = artworkClip,
         })
+        corner(artworkClip:FindFirstChild("GameBackgroundSoft"), UDim.new(0, 12))
         local tint = create("Frame", {
             Name = "GameBackgroundTint",
             Size = UDim2.fromScale(1, 1),
@@ -3638,6 +3639,7 @@ local function statRow(parent, order, icon, title)
             ZIndex = 3,
             Parent = artworkClip,
         })
+        corner(tint, UDim.new(0, 12))
         contentZ = 4
         card:SetAttribute("HasGameBackground", true)
     elseif icon then
@@ -3832,8 +3834,8 @@ function Window:_buildHome(opts)
         Parent = infoPanel,
     })
     create("UIGridLayout", {
-        CellSize = UDim2.new(0.5, -4, 0, 112),
-        CellPadding = UDim2.fromOffset(8, 8),
+        CellSize = UDim2.new(0.5, -6, 0, 112),
+        CellPadding = UDim2.fromOffset(12, 12),
         SortOrder = Enum.SortOrder.LayoutOrder,
         Parent = grid,
     })
